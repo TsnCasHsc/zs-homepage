@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>诊所之家—开诊所，就用诊所之家</title>
+  <meta name="description" content="诊所之家，简单易上手的诊所管理系统，支持0打字输入、一键入库。包含患者挂号、电子病历、智能开方、药品进销存、患者管理等核心功能。">
+  <meta name="keywords" content="诊所管家、诊所之家、电子病历、电子处方、诊所系统、诊所软件、门诊系统">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #171A1D; line-height: 1.5; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    ul, ol { list-style: none; }
+    img { display: block; max-width: 100%; }
+    button { border: none; background: none; cursor: pointer; font-family: inherit; }
+
+    /* ===== Variables ===== */
+    :root {
+      --primary: #0089FF;
+      --primary-hover: #52baff;
+      --text-base: #171A1D;
+      --text-secondary: #747677;
+      --bg-layout: #F2F2F6;
+      --footer-bg: #030F2D;
+      --footer-text: rgba(255,255,255,0.6);
+      --border-color: #EEEEEE;
+      --content-width: 1200px;
+    }
+
+    /* ===== Utilities ===== */
+    .container { max-width: var(--content-width); margin: 0 auto; padding: 0 20px; }
+    .text-center { text-align: center; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-20 { gap: 20px; }
+    .gap-28 { gap: 28px; }
+    .gap-40 { gap: 40px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 7px 24px; border-radius: 6px; font-size: 16px; font-weight: 500;
+      background: var(--primary); color: #fff; border: 1px solid var(--primary);
+      transition: all 0.3s; cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-outline {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 7px 24px; border-radius: 6px; font-size: 16px; font-weight: 500;
+      background: transparent; color: #fff; border: 1px solid #fff;
+      transition: all 0.3s; cursor: pointer; white-space: nowrap;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.15); }
+    .header.scrolled .btn-outline {
+      background: #fff; color: var(--primary); border-color: var(--primary);
+    }
+    .header.scrolled .btn-outline:hover { background: var(--primary); color: #fff; }
+
+    /* ===== Header / Nav ===== */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 70px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; transition: all 0.3s;
+      color: #fff;
+    }
+    .header.scrolled { background: #fff; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+    .header-left { display: flex; align-items: center; gap: 24px; flex: 1; }
+    .header-logo { height: 46px; flex-shrink: 0; margin-right: 30px; }
+    .header-nav { display: flex; align-items: center; gap: 20px; height: 100%; }
+    .header-nav a {
+      height: 100%; display: flex; align-items: center; padding-bottom: 6px;
+      border-bottom: 3px solid transparent; font-size: 16px; transition: all 0.3s; cursor: pointer;
+    }
+    .header-nav a:hover, .header-nav a.active { border-bottom-color: var(--primary); }
+    .header.scrolled .header-nav a.active { border-bottom-color: var(--primary); }
+    .header-phone { display: flex; align-items: center; gap: 6px; }
+    .header-actions { display: flex; gap: 16px; flex-shrink: 0; }
+
+    /* ===== Banner ===== */
+    .banner { position: relative; width: 100%; overflow: hidden; }
+    .banner-slides { display: flex; transition: transform 0.5s ease; }
+    .banner-slide {
+      min-width: 100%; position: relative; width: 100%;
+    }
+    .banner-slide img { width: 100%; display: block; }
+    .banner-dots {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 3px; z-index: 10;
+    }
+    .banner-dot {
+      width: 63px; height: 3px; background: #e0e2e8; cursor: pointer; transition: background 0.3s;
+    }
+    .banner-dot.active { background: var(--primary); }
+
+    /* ===== Section Titles ===== */
+    .section-title {
+      font-size: 40px; font-weight: 500; text-align: center; margin-bottom: 40px;
+    }
+
+    /* ===== Core Features ===== */
+    .core-features { padding: 60px 0 42px; }
+    .core-tabs { display: flex; gap: 20px; justify-content: center; margin-bottom: 0; }
+    .core-tab {
+      height: 70px; width: 230px; display: flex; align-items: center; justify-content: center;
+      border-bottom: 3px solid transparent; font-size: 22px; font-weight: 500;
+      cursor: pointer; transition: all 0.3s;
+    }
+    .core-tab.active { border-bottom-color: var(--primary); color: var(--primary); }
+    .core-tab-inner { display: flex; align-items: center; }
+    .core-tab-icon {
+      width: 50px; height: 45px; margin-right: 15px; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .core-tab-icon svg { width: 50px; height: 45px; }
+    .core-tab-icon .arrow {
+      position: absolute; bottom: -2px; right: 0;
+      width: 0; height: 0; border-left: 15px solid transparent; border-bottom: 15px solid #fff;
+    }
+    .core-content {
+      flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden;
+      padding: 0 20px;
+    }
+    .core-panel {
+      display: none; width: 1200px; align-items: flex-start;
+    }
+    .core-panel.active { display: flex; }
+    .core-panel-text { width: 380px; flex-shrink: 0; }
+    .core-panel-text h2 { font-size: 40px; font-weight: 600; margin-bottom: 16px; line-height: 1.3; }
+    .core-panel-text .feature-item { margin-bottom: 16px; }
+    .core-panel-text .feature-item h3 { font-size: 24px; font-weight: 500; margin-bottom: 4px; }
+    .core-panel-text .feature-item p { font-size: 14px; color: var(--text-secondary); }
+    .core-panel-img { flex: 1; display: flex; justify-content: center; }
+    .core-panel-img img { height: 572px; width: auto; max-width: 900px; object-fit: contain; }
+    .core-dots {
+      display: flex; gap: 3px; justify-content: center; margin-top: 10px;
+    }
+    .core-dot {
+      width: 63px; height: 3px; background: #e0e2e8; cursor: pointer; transition: background 0.3s;
+    }
+    .core-dot.active { background: var(--primary); }
+
+    /* ===== Highlight Section ===== */
+    .highlight-section { padding: 60px 0; }
+    .highlight-cards { display: flex; gap: 28px; justify-content: center; }
+    .highlight-card {
+      width: 380px; background: #fff; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06); transition: transform 0.3s;
+    }
+    .highlight-card:hover { transform: translateY(-4px); }
+    .highlight-card img { width: 100%; height: 214px; object-fit: cover; }
+    .highlight-card-body { padding: 20px; }
+    .highlight-card-body h3 { font-size: 24px; font-weight: 500; margin-bottom: 8px; }
+    .highlight-card-body p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ===== Users Section ===== */
+    .users-section { padding: 60px 0; overflow: hidden; }
+    .users-section h2 { font-size: 40px; font-weight: 500; text-align: center; margin-bottom: 40px; }
+    .users-scroll-container { overflow: hidden; position: relative; }
+    .users-scroll-track {
+      display: flex; gap: 28px;
+      animation: scrollUsers 30s linear infinite;
+    }
+    .users-scroll-track:hover { animation-play-state: paused; }
+    @keyframes scrollUsers {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .users-row { display: flex; gap: 28px; margin-bottom: 28px; padding-left: 28px; }
+    .user-card {
+      display: flex; padding: 16px; border: 1px solid rgba(126,134,142,0.16);
+      border-radius: 12px; background: #fff; min-width: 320px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .user-card-avatar {
+      width: 68px; height: 68px; border-radius: 50%; background: #f0f0f0; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 28px; color: #999;
+    }
+    .user-card-info { margin-left: 16px; font-size: 14px; color: var(--text-secondary); }
+    .user-card-info .clinic-name { font-size: 18px; font-weight: 600; color: var(--text-base); margin-bottom: 4px; white-space: nowrap; }
+
+    /* ===== About / Number Section ===== */
+    .about-section { padding: 80px 0; background: var(--bg-layout); }
+    .about-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      max-width: var(--content-width); margin: 0 auto;
+    }
+    .about-card {
+      background: #fff; border-radius: 12px; padding: 32px; text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .about-card .number { font-size: 48px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    .about-card .label { font-size: 16px; color: var(--text-secondary); }
+
+    /* ===== FAQ Section ===== */
+    .faq-section { padding: 60px 0; background: #f9fafb; }
+    .faq-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+      max-width: var(--content-width); margin: 0 auto;
+    }
+    .faq-card {
+      background: #fff; border-radius: 12px; padding: 28px; cursor: pointer;
+      border: 1px solid var(--border-color); transition: all 0.3s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .faq-card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(0,137,255,0.1); transform: translateY(-2px); }
+    .faq-card-header { display: flex; align-items: center; margin-bottom: 12px; }
+    .faq-card-icon {
+      width: 40px; height: 40px; border-radius: 10px; background: rgba(0,137,255,0.08);
+      display: flex; align-items: center; justify-content: center; margin-right: 14px; flex-shrink: 0;
+    }
+    .faq-card-icon svg { width: 20px; height: 20px; }
+    .faq-card-title { font-size: 17px; font-weight: 600; color: var(--text-base); line-height: 1.4; }
+    .faq-card-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.8; }
+    .faq-card-desc .highlight { color: var(--primary); font-weight: 500; }
+    .faq-card-expand {
+      max-height: 0; overflow: hidden; transition: max-height 0.35s ease;
+    }
+    .faq-card.open .faq-card-expand { max-height: 200px; }
+    .faq-card-toggle {
+      display: flex; align-items: center; margin-top: 12px; font-size: 13px; color: var(--primary); font-weight: 500;
+    }
+    .faq-card-toggle .arrow {
+      width: 8px; height: 8px; border-right: 2px solid var(--primary);
+      border-bottom: 2px solid var(--primary); transform: rotate(-45deg);
+      transition: transform 0.3s; margin-left: 4px;
+    }
+    .faq-card.open .faq-card-toggle .arrow { transform: rotate(45deg); }
+
+    /* ===== Function List Section ===== */
+    .functions-section { padding: 60px 0; background: #f9fafb; }
+    .functions-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;
+      max-width: var(--content-width); margin: 0 auto;
+    }
+    .function-group h3 { font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--text-base); border-left: 3px solid var(--primary); padding-left: 12px; }
+    .function-group ul { display: flex; flex-direction: column; gap: 8px; }
+    .function-group li { font-size: 14px; color: var(--text-secondary); padding-left: 12px; position: relative; }
+    .function-group li::before { content: '•'; color: var(--primary); position: absolute; left: 0; }
+
+    /* ===== Sidebar ===== */
+    .sidebar {
+      position: fixed; right: 28px; top: 75vh; z-index: 90;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .sidebar-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 60px; height: 60px; background: #fff; border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s;
+      font-size: 11px; color: var(--text-secondary);
+    }
+    .sidebar-item:hover { color: var(--primary); }
+    .sidebar-item svg { width: 24px; height: 24px; margin-bottom: 2px; }
+
+    /* ===== Footer ===== */
+    .footer {
+      background: var(--footer-bg); color: var(--footer-text); font-size: 14px;
+      padding: 40px 0 0; min-width: 1200px;
+    }
+    .footer-inner {
+      max-width: var(--content-width); margin: 0 auto; display: flex;
+      justify-content: space-between; padding: 0 20px;
+    }
+    .footer-col { display: flex; flex-direction: column; gap: 12px; }
+    .footer-col h4 { font-size: 18px; color: rgba(255,255,255,0.8); margin-bottom: 8px; }
+    .footer-col a { transition: color 0.3s; }
+    .footer-col a:hover { color: #fff; }
+    .footer-contact { display: flex; align-items: center; gap: 8px; }
+    .footer-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .footer-qr .qr-placeholder {
+      width: 120px; height: 120px; background: rgba(255,255,255,0.1); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: rgba(255,255,255,0.4);
+    }
+    .footer-bottom {
+      margin-top: 40px; padding: 17px 20px;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      max-width: var(--content-width); margin-left: auto; margin-right: auto;
+      font-size: 12px;
+    }
+    .footer-bottom a { margin-left: 8px; }
+    .footer-bottom a:hover { color: #fff; }
+
+    /* ===== SVG Icons ===== */
+    .icon-svg { display: inline-block; vertical-align: middle; }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 200;
+      background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; width: 420px; max-width: 90vw;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.15); overflow: hidden; position: relative;
+      animation: modalIn 0.25s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-header {
+      padding: 28px 28px 0; text-align: center;
+    }
+    .modal-header h3 { font-size: 22px; font-weight: 600; color: var(--text-base); margin-bottom: 8px; }
+    .modal-header p { font-size: 14px; color: var(--text-secondary); }
+    .modal-body { padding: 24px 28px 28px; }
+    .modal-field { margin-bottom: 16px; }
+    .modal-field label { display: block; font-size: 14px; font-weight: 500; color: var(--text-base); margin-bottom: 6px; }
+    .modal-field input {
+      width: 100%; height: 44px; border: 1px solid var(--border-color); border-radius: 8px;
+      padding: 0 14px; font-size: 15px; outline: none; transition: border-color 0.3s;
+    }
+    .modal-field input:focus { border-color: var(--primary); }
+    .modal-submit {
+      width: 100%; height: 48px; border-radius: 8px; font-size: 16px; font-weight: 600;
+      background: var(--primary); color: #fff; border: none; cursor: pointer;
+      transition: background 0.3s;
+    }
+    .modal-submit:hover { background: var(--primary-hover); }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px; width: 28px; height: 28px;
+      border-radius: 50%; background: #f5f5f5; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+      color: var(--text-secondary); transition: all 0.2s;
+    }
+    .modal-close:hover { background: #eee; color: var(--text-base); }
+    .modal-qr-area {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      margin: 16px 0 8px; padding: 20px; background: #f8fafb; border-radius: 12px;
+    }
+    .modal-qr-placeholder {
+      width: 160px; height: 160px; background: #fff; border: 1px dashed #d0d0d0;
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 8px; color: var(--text-secondary); font-size: 13px;
+    }
+    .modal-divider {
+      display: flex; align-items: center; gap: 12px; margin: 16px 0;
+      color: var(--text-secondary); font-size: 13px;
+    }
+    .modal-divider::before, .modal-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header class="header" id="header">
+  <div class="header-left">
+    <a href="#home">
+      <svg class="header-logo" viewBox="0 0 657.29 671.77" id="logo-svg">
+        <defs>
+          <linearGradient id="g1" x1="83.97" y1="128.83" x2="575.78" y2="128.83" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#00f1ea"/><stop offset="1" stop-color="#0085ff"/>
+          </linearGradient>
+          <linearGradient id="g2" x1="78.94" y1="207.36" x2="568.57" y2="545.66" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#0338e3"/><stop offset="1" stop-color="#24d5ff"/>
+          </linearGradient>
+        </defs>
+        <path d="M575.35,86.4C563.4,42.56,463.22-13.44,367,2.91c-63.31,10.9-152.83,55-222.87,109.92-.69.47-1.51,1.28-2.67,2.21-10.78,8.93-40.93,35.83-44.87,41.63-24.7,37.22-10.32,71.66,19.48,101,0,0,.69-.24,2.09-.58a13.09,13.09,0,0,0,1.62-.47c17.05-4.64,92.88-23.07,210.7-24.81,45.8-1.63,154.33,11.82,177.76,16.46.46-1,3.14-5.55,4.77-8.56,1.73-3.25,5.32-10.34,7.06-13.35C571.17,128.6,577.78,95.32,575.35,86.4Z" fill="url(#g1)"/>
+        <path d="M655.12,351.71c-24.44,70-80.91,198.19-139.89,268.09-28,33.29-52.46,50.22-74.49,51.72-1.83.17-3.67.25-5.67.25-36.2,0-103.35-20.69-173.75-54.3h-.08c-2.42-1.17-5-2.42-7.51-3.67-.92-.42-1.83-.92-2.75-1.34-1.75-.83-3.26-1.58-4.42-2.17-.75-.41-1.5-.75-2.26-1.16-60.39-30.37-121.61-69.65-166.82-113.2-53-51.13-79-102.51-77.41-152.81A184.23,184.23,0,0,1,1.7,324.26,25.94,25.94,0,0,1,12.85,306.1c1.44-1,4.29-3.05,5.73-4,3.59-2.34,5.76-3.53,9.43-5.7s7.26-4.26,11-6.26c1.92-1.08,3.76-2.17,5.68-3.17,3.33-1.75,6.67-3.42,10-5.09,2.59-1.25,5.09-2.5,7.76-3.67,3.17-1.5,6.42-2.92,9.68-4.42q6.38-2.74,13-5.25a4.32,4.32,0,0,1,1.17-.5c4.67-1.84,9.34-3.59,14.1-5.26.08,0,.16-.08.25-.08,5.08-1.75,10.17-3.51,15.34-5.09,50.47,49.71,145.06,84.75,166.75,94.09,32.78,14.18,80.49,33.62,115.86,45.13,13.85,4.5,28.78,2.33,36.12-10.26,15.26-26.53,56.05-106.77,71.57-135,1.17-2.09,1.43-2.63,1.86-3.29,25.49,5.31,90.31,26.65,120.42,42C656.45,304.33,660.79,335.61,655.12,351.71Z" fill="url(#g2)"/>
+        <path d="M508.21,248.27c-.7,1-1.28,2.21-1.86,3.25C490.81,279.81,450,360.06,434.69,386.61c-7.3,12.52-22.26,14.73-36.06,10.2-35.37-11.48-83.14-31-115.84-45.1-21.69-9.4-116.31-44.41-166.75-94,0,0,.69-.24,2.09-.58a13.09,13.09,0,0,0,1.62-.47c17.05-4.64,92.88-23.07,210.7-24.81C376.25,230.18,484.78,243.63,508.21,248.27Z" fill="#24d5ff" opacity="0.8"/>
+      </svg>
+    </a>
+    <nav class="header-nav">
+      <a href="#home" class="active">首页</a>
+      <a href="#features">产品功能</a>
+      <a href="#highlights">产品优势</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="header-phone">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      <span>4006665061</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-outline" id="btn-login">登录诊所</button>
+    <button class="btn-primary" id="btn-trial">免费试用</button>
+  </div>
+</header>
+
+<!-- ===== Banner ===== -->
+<section class="banner" id="home">
+  <div class="banner-slides" id="banner-slides">
+    <div class="banner-slide">
+      <div style="width:100%;height:540px;background:linear-gradient(135deg, #e8f4fd 0%, #d0eaff 40%, #c0ecf8 100%);display:flex;align-items:center;justify-content:center;">
+        <div style="text-align:center;color:#171A1D;">
+          <h1 style="font-size:56px;font-weight:700;margin-bottom:20px;color:#0089FF;">诊所之家</h1>
+          <p style="font-size:24px;margin-bottom:12px;color:#333;">开诊所，就用诊所之家</p>
+          <p style="font-size:18px;color:#666;">简单易上手的诊所管理系统 | 支持0打字输入 | 一键入库</p>
+          <button class="btn-primary" style="margin-top:32px;font-size:18px;padding:12px 40px;" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">了解更多</button>
+        </div>
+      </div>
+    </div>
+    <div class="banner-slide">
+      <div style="width:100%;height:540px;background:linear-gradient(135deg, #eaf3ff 0%, #d6eaff 40%, #c8e6ff 100%);display:flex;align-items:center;justify-content:center;">
+        <div style="text-align:center;color:#171A1D;">
+          <h1 style="font-size:48px;font-weight:700;margin-bottom:20px;color:#0066FF;">智能问诊 · 一键开方</h1>
+          <p style="font-size:22px;margin-bottom:12px;color:#333;">97%基层常见病，10秒写出专业处方</p>
+          <p style="font-size:18px;color:#666;">海量处方模板 · 用药禁忌提示 · 检验报告上传</p>
+          <button class="btn-primary" style="margin-top:32px;font-size:18px;padding:12px 40px;" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">立即体验</button>
+        </div>
+      </div>
+    </div>
+    <div class="banner-slide">
+      <div style="width:100%;height:540px;background:linear-gradient(135deg, #e6f0fc 0%, #c8dff5 40%, #b8e4f8 100%);display:flex;align-items:center;justify-content:center;">
+        <div style="text-align:center;color:#171A1D;">
+          <h1 style="font-size:48px;font-weight:700;margin-bottom:20px;color:#0338e3;">药品管理 · 轻松入库</h1>
+          <p style="font-size:22px;margin-bottom:12px;color:#333;">扫码一键入库，库存预警自动提醒</p>
+          <p style="font-size:18px;color:#666;">330万药品库 · 自动采购计划 · 智能库存管理</p>
+          <button class="btn-primary" style="margin-top:32px;font-size:18px;padding:12px 40px;" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">免费试用</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="banner-dots" id="banner-dots">
+    <div class="banner-dot active" data-index="0"></div>
+    <div class="banner-dot" data-index="1"></div>
+    <div class="banner-dot" data-index="2"></div>
+  </div>
+</section>
+
+<!-- ===== Core Features ===== -->
+<section class="core-features" id="features">
+  <h2 class="section-title">产品核心功能介绍</h2>
+  <div class="core-tabs">
+    <div class="core-tab active" data-tab="0">
+      <div class="core-tab-inner">
+        <div class="core-tab-icon">
+          <svg viewBox="0 0 50 45" fill="none"><path d="M5 40V15l20-12 20 12v25H5z" stroke="#0089FF" stroke-width="2" fill="rgba(0,137,255,0.08)"/><rect x="18" y="25" width="14" height="15" rx="1" stroke="#0089FF" stroke-width="2" fill="rgba(0,137,255,0.12)"/></svg>
+          <div class="arrow"></div>
+        </div>
+        <span>快速接诊</span>
+      </div>
+    </div>
+    <div class="core-tab" data-tab="1">
+      <div class="core-tab-inner">
+        <div class="core-tab-icon">
+          <svg viewBox="0 0 50 45" fill="none"><rect x="5" y="3" width="40" height="32" rx="3" stroke="#e0e2e8" stroke-width="2" fill="rgba(0,0,0,0.02)"/><path d="M12 14h26M12 20h18M12 26h22" stroke="#e0e2e8" stroke-width="2" stroke-linecap="round"/><circle cx="38" cy="26" r="6" fill="#e0e2e8"/></svg>
+          <div class="arrow"></div>
+        </div>
+        <span>问诊开方</span>
+      </div>
+    </div>
+    <div class="core-tab" data-tab="2">
+      <div class="core-tab-inner">
+        <div class="core-tab-icon">
+          <svg viewBox="0 0 50 45" fill="none"><circle cx="25" cy="14" r="8" stroke="#e0e2e8" stroke-width="2"/><path d="M10 38c0-8.28 6.72-15 15-15s15 6.72 15 15" stroke="#e0e2e8" stroke-width="2"/></svg>
+          <div class="arrow"></div>
+        </div>
+        <span>患者管理</span>
+      </div>
+    </div>
+    <div class="core-tab" data-tab="3">
+      <div class="core-tab-inner">
+        <div class="core-tab-icon">
+          <svg viewBox="0 0 50 45" fill="none"><rect x="8" y="5" width="34" height="35" rx="3" stroke="#e0e2e8" stroke-width="2"/><path d="M15 15h20M15 22h14M15 29h18" stroke="#e0e2e8" stroke-width="2" stroke-linecap="round"/><circle cx="38" cy="15" r="4" fill="#e0e2e8"/></svg>
+          <div class="arrow"></div>
+        </div>
+        <span>药品管理</span>
+      </div>
+    </div>
+    <div class="core-tab" data-tab="4">
+      <div class="core-tab-inner">
+        <div class="core-tab-icon">
+          <svg viewBox="0 0 50 45" fill="none"><rect x="5" y="10" width="40" height="30" rx="3" stroke="#e0e2e8" stroke-width="2"/><path d="M5 18h40" stroke="#e0e2e8" stroke-width="2"/><path d="M20 10V5h10v5" stroke="#e0e2e8" stroke-width="2"/><path d="M18 28l4-4 4 4 6-8 6 8" stroke="#0089FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="arrow"></div>
+        </div>
+        <span>采购入库</span>
+      </div>
+    </div>
+  </div>
+  <div class="core-content">
+    <div class="core-panel active" data-panel="0">
+      <div class="core-panel-text">
+        <h2>新患者快速接诊<br>流程超简单</h2>
+        <div class="feature-item">
+          <h3>扫码挂号</h3>
+          <p>患者微信扫码建档，可在10秒内快速挂号，不必担心忙不过来</p>
+        </div>
+        <div class="feature-item">
+          <h3>快速建档</h3>
+          <p>在电脑端，简单输入一下姓名、手机号，也能快速接诊患者</p>
+        </div>
+        <div class="feature-item">
+          <h3>搜索接诊</h3>
+          <p>不会打字的，搜首字母或手机号，调出历史患者来快速接诊</p>
+        </div>
+      </div>
+      <div class="core-panel-img">
+        <div style="width:700px;height:450px;background:linear-gradient(135deg,#f0f7ff,#e8f4fd);border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid #d6eaff;">
+          <div style="text-align:center;color:#0089FF;">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor" opacity="0.3"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5z"/></svg>
+            <p style="margin-top:16px;font-size:18px;font-weight:500;">快速接诊演示</p>
+            <p style="font-size:14px;opacity:0.6;margin-top:8px;">扫码挂号 · 快速建档 · 搜索接诊</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="core-panel" data-panel="1">
+      <div class="core-panel-text">
+        <h2>十秒写出详细病历<br>一键开出专业处方</h2>
+        <div class="feature-item">
+          <h3>一键开方</h3>
+          <p>97%的基层常见病，可以通过鼠标点选，10秒写出病历并开出处方</p>
+        </div>
+        <div class="feature-item">
+          <h3>处方模板</h3>
+          <p>基层常见疾病，海量专业处方模板，一键调用，按需调整</p>
+        </div>
+      </div>
+      <div class="core-panel-img">
+        <div style="width:700px;height:450px;background:linear-gradient(135deg,#f0f7ff,#e8f4fd);border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid #d6eaff;">
+          <div style="text-align:center;color:#0089FF;">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor" opacity="0.3"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            <p style="margin-top:16px;font-size:18px;font-weight:500;">智能问诊开方</p>
+            <p style="font-size:14px;opacity:0.6;margin-top:8px;">一键开方 · 处方模板 · 用药禁忌提示</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="core-panel" data-panel="2">
+      <div class="core-panel-text">
+        <h2>洞察患者病史记录<br>慢病隐情一目了然</h2>
+        <div class="feature-item">
+          <h3>患者管理</h3>
+          <p>全部历史患者存档，首诊、复诊、用药、消费金额了然于胸</p>
+        </div>
+        <div class="feature-item">
+          <h3>疾病风险预警</h3>
+          <p>大数据监控患者隐情重病及其慢病史，降低医生执业风险</p>
+        </div>
+        <div class="feature-item">
+          <h3>数据安全</h3>
+          <p>数据云端加密不外泄，符合国家信息安全标准化技术委员会要求</p>
+        </div>
+      </div>
+      <div class="core-panel-img">
+        <div style="width:700px;height:450px;background:linear-gradient(135deg,#f0f7ff,#e8f4fd);border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid #d6eaff;">
+          <div style="text-align:center;color:#0089FF;">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor" opacity="0.3"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            <p style="margin-top:16px;font-size:18px;font-weight:500;">患者管理</p>
+            <p style="font-size:14px;opacity:0.6;margin-top:8px;">病史记录 · 风险预警 · 数据安全</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="core-panel" data-panel="3">
+      <div class="core-panel-text">
+        <h2>药品管理简单清晰<br>一个人也能轻松搞定</h2>
+        <div class="feature-item">
+          <h3>处方发药</h3>
+          <p>医生一台电脑，药房一台打印机，开方后处方一键打印，完美配合</p>
+        </div>
+        <div class="feature-item">
+          <h3>库存管理</h3>
+          <p>药品库存量、生产厂家、规格、零售价、变动原因，了如指掌</p>
+        </div>
+        <div class="feature-item">
+          <h3>库存预警</h3>
+          <p>库存不足时智能提醒医生，帮助生成采购计划，简直不要太省心</p>
+        </div>
+      </div>
+      <div class="core-panel-img">
+        <div style="width:700px;height:450px;background:linear-gradient(135deg,#f0f7ff,#e8f4fd);border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid #d6eaff;">
+          <div style="text-align:center;color:#0089FF;">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor" opacity="0.3"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H6v-2h6v2zm4-4H6v-2h10v2zm0-4H6V7h10v2z"/></svg>
+            <p style="margin-top:16px;font-size:18px;font-weight:500;">药品管理</p>
+            <p style="font-size:14px;opacity:0.6;margin-top:8px;">处方发药 · 库存管理 · 库存预警</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="core-panel" data-panel="4">
+      <div class="core-panel-text">
+        <h2>海量药品采购无忧<br>全自动化轻松入库</h2>
+        <div class="feature-item">
+          <h3>海量药品</h3>
+          <p>海量药品任你选，拼团、白条、单品包邮...配送快，价格低</p>
+        </div>
+        <div class="feature-item">
+          <h3>一键入库</h3>
+          <p>采购药品，点一下确认键即可入库，甩手掌柜不操心</p>
+        </div>
+        <div class="feature-item">
+          <h3>扫码入库</h3>
+          <p>扫一扫药品条形码，即可完成药品入库，再也不用一个个输到手软了</p>
+        </div>
+      </div>
+      <div class="core-panel-img">
+        <div style="width:700px;height:450px;background:linear-gradient(135deg,#f0f7ff,#e8f4fd);border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid #d6eaff;">
+          <div style="text-align:center;color:#0089FF;">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor" opacity="0.3"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            <p style="margin-top:16px;font-size:18px;font-weight:500;">采购入库</p>
+            <p style="font-size:14px;opacity:0.6;margin-top:8px;">海量药品 · 一键入库 · 扫码入库</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="core-dots">
+    <div class="core-dot active" data-panel="0"></div>
+    <div class="core-dot" data-panel="1"></div>
+    <div class="core-dot" data-panel="2"></div>
+    <div class="core-dot" data-panel="3"></div>
+    <div class="core-dot" data-panel="4"></div>
+  </div>
+</section>
+
+<!-- ===== Highlights ===== -->
+<section class="highlight-section" id="highlights">
+  <div class="container">
+    <h2 class="section-title">产品优势</h2>
+    <div class="highlight-cards">
+      <div class="highlight-card">
+        <div style="width:100%;height:214px;background:linear-gradient(135deg,#e8f4fd,#d0eaff);display:flex;align-items:center;justify-content:center;">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="#0089FF" opacity="0.5"><path d="M13 2.05v2.02c3.95.49 7 3.85 7 7.93 0 3.21-1.92 6-4.72 7.28L13 17v5h5l-1.22-1.22C19.91 19.07 22 15.76 22 12c0-5.18-3.95-9.45-9-9.95zM11 2.05C5.94 2.55 2 6.81 2 12c0 3.76 2.09 7.07 5.22 8.78L6 22h5v-5l-2.28 2.28C6.09 18 4.16 15.21 4.16 12c0-4.08 3.06-7.44 7-7.93V2.05z"/></svg>
+        </div>
+        <div class="highlight-card-body">
+          <h3>简单易用</h3>
+          <p>97%的基层常见病，只需鼠标点一点，10s内就能开出专业处方</p>
+        </div>
+      </div>
+      <div class="highlight-card">
+        <div style="width:100%;height:214px;background:linear-gradient(135deg,#e8f8f0,#d0f0e0);display:flex;align-items:center;justify-content:center;">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="#00B042" opacity="0.5"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+        </div>
+        <div class="highlight-card-body">
+          <h3>一键入库</h3>
+          <p>无缝对接采购平台，动动手指，自动入库，省时省力省人</p>
+        </div>
+      </div>
+      <div class="highlight-card">
+        <div style="width:100%;height:214px;background:linear-gradient(135deg,#fff3e8,#ffe8d0);display:flex;align-items:center;justify-content:center;">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="#FF9200" opacity="0.5"><path d="M21 8V7l-3 2-3-2v1l3 2 3-2zm1-5H2C.9 3 0 3.9 0 5v14c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM8 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H2v-1c0-2 4-3.1 6-3.1s6 1.1 6 3.1v1zm8-6h-8V6h8v6z"/></svg>
+        </div>
+        <div class="highlight-card-body">
+          <h3>医保对接</h3>
+          <p>可对接当地医保，老百姓轻松刷卡，自动结算，一目了然</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Number / About Section ===== -->
+<section class="about-section" id="about">
+  <div class="container">
+    <h2 class="section-title">数字亮点</h2>
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="number" data-count="50000">50,000+</div>
+        <div class="label">服务诊所数量</div>
+      </div>
+      <div class="about-card">
+        <div class="number" data-count="200000">200,000+</div>
+        <div class="label">累计注册医生</div>
+      </div>
+      <div class="about-card">
+        <div class="number" data-count="10000000">10,000,000+</div>
+        <div class="label">服务患者人次</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Users Section ===== -->
+<section class="users-section" id="users">
+  <h2>他们都在用诊所之家</h2>
+  <div style="max-width:1400px;margin:0 auto;overflow:hidden;">
+    <div class="users-scroll-container">
+      <div class="users-scroll-track" id="users-track">
+        <!-- Row 1 -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Functions Section ===== -->
+<section class="functions-section" id="functions">
+  <div class="container">
+    <h2 class="section-title">功能一览</h2>
+    <div class="functions-grid">
+      <div class="function-group">
+        <h3>挂号就医</h3>
+        <ul>
+          <li>挂号预约</li>
+          <li>添加就诊人</li>
+          <li>患者记录</li>
+        </ul>
+      </div>
+      <div class="function-group">
+        <h3>问诊开方</h3>
+        <ul>
+          <li>门诊接诊</li>
+          <li>电子病历</li>
+          <li>电子处方</li>
+          <li>处方模板</li>
+          <li>一键开方</li>
+          <li>处方打印</li>
+          <li>用药禁忌提示</li>
+          <li>检验报告上传</li>
+        </ul>
+      </div>
+      <div class="function-group">
+        <h3>患者管理</h3>
+        <ul>
+          <li>患者信息管理</li>
+          <li>病历档案</li>
+          <li>患者标签</li>
+          <li>危重病风险预警</li>
+          <li>慢病管理</li>
+        </ul>
+      </div>
+      <div class="function-group">
+        <h3>药房管理</h3>
+        <ul>
+          <li>划价收费</li>
+          <li>零售卖药</li>
+          <li>药房发药</li>
+          <li>药品快捷采购</li>
+          <li>自动采购计划</li>
+          <li>一键入库</li>
+          <li>扫码入库</li>
+          <li>药品管理</li>
+          <li>出库管理</li>
+          <li>报损管理</li>
+          <li>库存预警</li>
+          <li>药品过期预警</li>
+          <li>药房盘点</li>
+          <li>拆零售卖</li>
+        </ul>
+      </div>
+      <div class="function-group">
+        <h3>医保与缴费</h3>
+        <ul>
+          <li>医保支付</li>
+          <li>医保限价</li>
+          <li>医生端划价缴费</li>
+          <li>聚合支付</li>
+        </ul>
+      </div>
+      <div class="function-group">
+        <h3>更多功能</h3>
+        <ul>
+          <li>手机APP</li>
+          <li>营销功能</li>
+          <li>经营报表</li>
+          <li>多账号角色</li>
+          <li>个性化设置</li>
+          <li>版本免费升级</li>
+        </ul>
+      </div>
+      <div class="function-group">
+        <h3>服务权益</h3>
+        <ul>
+          <li>在线客服</li>
+          <li>专属客服</li>
+          <li>授权账号（不限角色）</li>
+          <li>数据初始化</li>
+          <li>老系统数据迁移</li>
+          <li>数据导出</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="faq-section" id="faq">
+  <div class="container">
+    <h2 class="section-title">常见问题</h2>
+    <div class="faq-grid">
+      <div class="faq-card">
+        <div class="faq-card-header">
+          <div class="faq-card-icon">
+            <svg viewBox="0 0 24 24" fill="#0089FF"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+          </div>
+          <div class="faq-card-title">诊所之家适合哪类诊所？</div>
+        </div>
+        <div class="faq-card-desc">目前诊所之家适用于全科、专科、西医、中医等<span class="highlight">多类型诊所机构</span>，我们特别重视广大中小诊所、村卫生室等用户的真切需要。</div>
+        <div class="faq-card-toggle" onclick="this.parentElement.classList.toggle('open')">
+          <span>查看详情</span><div class="arrow"></div>
+        </div>
+        <div class="faq-card-expand">
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;padding-top:8px;">支持全科、专科、西医、中医、中西医结合等多种诊所类型，覆盖面广，操作简单。</p>
+        </div>
+      </div>
+      <div class="faq-card">
+        <div class="faq-card-header">
+          <div class="faq-card-icon">
+            <svg viewBox="0 0 24 24" fill="#0089FF"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          </div>
+          <div class="faq-card-title">诊所之家怎么开通和使用？</div>
+        </div>
+        <div class="faq-card-desc">您可以点击右上角的免费试用按钮，可以<span class="highlight">免费体验</span>我们的产品。如您满意，可以在线支付购买。</div>
+        <div class="faq-card-toggle" onclick="this.parentElement.classList.toggle('open')">
+          <span>查看详情</span><div class="arrow"></div>
+        </div>
+        <div class="faq-card-expand">
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;padding-top:8px;">注册即用，无需安装，浏览器打开即可操作，全程零门槛上手。</p>
+        </div>
+      </div>
+      <div class="faq-card">
+        <div class="faq-card-header">
+          <div class="faq-card-icon">
+            <svg viewBox="0 0 24 24" fill="#0089FF"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+          </div>
+          <div class="faq-card-title">必须从特定渠道采购药品吗？</div>
+        </div>
+        <div class="faq-card-desc">不是，您可以从任何一家药厂或商业公司采购药品。但由于合作平台<span class="highlight">数据齐全</span>，您从平台采购并入库，将会感受到<span class="highlight">前所未有的轻松</span>。</div>
+        <div class="faq-card-toggle" onclick="this.parentElement.classList.toggle('open')">
+          <span>查看详情</span><div class="arrow"></div>
+        </div>
+        <div class="faq-card-expand">
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;padding-top:8px;">支持扫码入库、手动入库等多种方式，兼容各类药品供应商渠道。</p>
+        </div>
+      </div>
+      <div class="faq-card">
+        <div class="faq-card-header">
+          <div class="faq-card-icon">
+            <svg viewBox="0 0 24 24" fill="#0089FF"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+          </div>
+          <div class="faq-card-title">用别的系统，可以迁移吗？</div>
+        </div>
+        <div class="faq-card-desc">我们可以协助您从别的系统上将患者和药品数据迁移过来，热门系统我们将<span class="highlight">免费支持</span>，冷门系统将与您协商收取一定的费用。</div>
+        <div class="faq-card-toggle" onclick="this.parentElement.classList.toggle('open')">
+          <span>查看详情</span><div class="arrow"></div>
+        </div>
+        <div class="faq-card-expand">
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;padding-top:8px;">专业工程师一对一协助迁移，确保数据完整无损，无缝切换。</p>
+        </div>
+      </div>
+      <div class="faq-card">
+        <div class="faq-card-header">
+          <div class="faq-card-icon">
+            <svg viewBox="0 0 24 24" fill="#0089FF"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          </div>
+          <div class="faq-card-title">如何保障数据的安全性？</div>
+        </div>
+        <div class="faq-card-desc">数据将在阿里云、腾讯云上<span class="highlight">加密并脱敏存储</span>，符合国家信息安全标准化技术委员会大数据安全标准，我们<span class="highlight">不会泄露</span>您的任何数据。</div>
+        <div class="faq-card-toggle" onclick="this.parentElement.classList.toggle('open')">
+          <span>查看详情</span><div class="arrow"></div>
+        </div>
+        <div class="faq-card-expand">
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;padding-top:8px;">多重加密防护，定期安全审计，数据备份恢复机制完善。</p>
+        </div>
+      </div>
+      <div class="faq-card">
+        <div class="faq-card-header">
+          <div class="faq-card-icon">
+            <svg viewBox="0 0 24 24" fill="#0089FF"><path d="M21 8V7l-3 2-3-2v1l3 2 3-2zm1-5H2C.9 3 0 3.9 0 5v14c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM8 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H2v-1c0-2 4-3.1 6-3.1s6 1.1 6 3.1v1zm8-6h-8V6h8v6z"/></svg>
+          </div>
+          <div class="faq-card-title">诊所之家可以对接医保吗？</div>
+        </div>
+        <div class="faq-card-desc">由于各地医保政策不一样，我们将逐步接入，这需要一定的时间。具体<span class="highlight">对接事项</span>和<span class="highlight">排期</span>可以跟我们<span class="highlight">工程师</span>联系。</div>
+        <div class="faq-card-toggle" onclick="this.parentElement.classList.toggle('open')">
+          <span>查看详情</span><div class="arrow"></div>
+        </div>
+        <div class="faq-card-expand">
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;padding-top:8px;">持续对接各地区医保系统，支持医保刷卡自动结算。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Sidebar ===== -->
+<div class="sidebar">
+  <div class="sidebar-item" onclick="showPhoneModal()">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+    <span>电话咨询</span>
+  </div>
+  <div class="sidebar-item" onclick="showTrialModal()">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+    <span>免费试用</span>
+  </div>
+</div>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h4>产品入口</h4>
+      <a href="#" onclick="event.preventDefault();showLoginModal()">诊所登录</a>
+      <a href="#" onclick="event.preventDefault();showTrialModal()">免费试用</a>
+    </div>
+    <div class="footer-col">
+      <h4>关于我们</h4>
+      <a href="#">公司介绍</a>
+      <a href="#">联系我们</a>
+      <a href="#">加入我们</a>
+    </div>
+    <div class="footer-col">
+      <h4>联系我们</h4>
+      <div class="footer-contact">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        <span>4006665061</span>
+      </div>
+      <div class="footer-contact">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <span>zhensuo@ysbang.cn</span>
+      </div>
+      <span>工作日 9:30-18:30</span>
+    </div>
+    <div class="footer-qr">
+      <div class="qr-placeholder">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="rgba(255,255,255,0.3)"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zm8-2v8h8V3h-8zm6 6h-4V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm13-2h-2v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
+      </div>
+      <span>诊所之家公众号</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    Copyright &copy; 2023 诊所之家 All Rights Reserved 版权所有
+  </div>
+</footer>
+
+<!-- ===== Login Modal ===== -->
+<div class="modal-overlay" id="login-modal" onclick="if(event.target===this)closeAllModals()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAllModals()">&times;</button>
+    <div class="modal-header">
+      <h3>登录诊所</h3>
+      <p>使用微信扫码或手机号登录您的诊所</p>
+    </div>
+    <div class="modal-body">
+      <div class="modal-qr-area">
+        <div class="modal-qr-placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="#ccc"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zm8-2v8h8V3h-8zm6 6h-4V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm13-2h-2v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
+          <span>微信扫码登录</span>
+        </div>
+      </div>
+      <div class="modal-divider">或使用手机号登录</div>
+      <div class="modal-field">
+        <label>手机号</label>
+        <input type="tel" placeholder="请输入手机号" maxlength="11">
+      </div>
+      <div class="modal-field">
+        <label>验证码</label>
+        <div style="display:flex;gap:12px;">
+          <input type="text" placeholder="请输入验证码" maxlength="4" style="flex:1;">
+          <button class="btn-outline" style="height:44px;font-size:13px;padding:0 16px;border-color:var(--primary);color:var(--primary);white-space:nowrap;background:#fff;">发送验证码</button>
+        </div>
+      </div>
+      <button class="modal-submit" onclick="closeAllModals()">登 录</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Trial Modal ===== -->
+<div class="modal-overlay" id="trial-modal" onclick="if(event.target===this)closeAllModals()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAllModals()">&times;</button>
+    <div class="modal-header">
+      <h3>免费试用</h3>
+      <p>填写信息，立即体验诊所之家</p>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label>诊所名称</label>
+        <input type="text" placeholder="请输入诊所名称">
+      </div>
+      <div class="modal-field">
+        <label>联系人姓名</label>
+        <input type="text" placeholder="请输入联系人姓名">
+      </div>
+      <div class="modal-field">
+        <label>手机号</label>
+        <input type="tel" placeholder="请输入手机号" maxlength="11">
+      </div>
+      <div class="modal-field">
+        <label>验证码</label>
+        <div style="display:flex;gap:12px;">
+          <input type="text" placeholder="请输入验证码" maxlength="4" style="flex:1;">
+          <button class="btn-outline" style="height:44px;font-size:13px;padding:0 16px;border-color:var(--primary);color:var(--primary);white-space:nowrap;background:#fff;">发送验证码</button>
+        </div>
+      </div>
+      <button class="modal-submit" onclick="closeAllModals()">立即试用</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Phone Modal ===== -->
+<div class="modal-overlay" id="phone-modal" onclick="if(event.target===this)closeAllModals()">
+  <div class="modal" style="width:360px;">
+    <button class="modal-close" onclick="closeAllModals()">&times;</button>
+    <div class="modal-header">
+      <h3>电话咨询</h3>
+      <p>我们的客服为您服务</p>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <div style="font-size:28px;font-weight:700;color:var(--primary);margin:16px 0 8px;">136-7898-8239</div>
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;">工作日 9:00-18:30 在线</p>
+      <div class="modal-qr-area">
+        <div class="modal-qr-placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="#ccc"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zm8-2v8h8V3h-8zm6 6h-4V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm13-2h-2v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
+          <span>扫码添加客服微信</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Header Scroll Effect =====
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 50) {
+    header.classList.add('scrolled');
+  } else {
+    header.classList.remove('scrolled');
+  }
+});
+
+// ===== Modal Functions =====
+function closeAllModals() {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('show'));
+}
+function showLoginModal() { closeAllModals(); document.getElementById('login-modal').classList.add('show'); }
+function showTrialModal() { closeAllModals(); document.getElementById('trial-modal').classList.add('show'); }
+function showPhoneModal() { closeAllModals(); document.getElementById('phone-modal').classList.add('show'); }
+
+// Header buttons
+document.getElementById('btn-login').addEventListener('click', showLoginModal);
+document.getElementById('btn-trial').addEventListener('click', showTrialModal);
+
+// ===== Banner Carousel =====
+let bannerIndex = 0;
+const bannerSlides = document.getElementById('banner-slides');
+const bannerDots = document.querySelectorAll('.banner-dot');
+const bannerCount = 3;
+
+function updateBanner() {
+  bannerSlides.style.transform = `translateX(-${bannerIndex * 100}%)`;
+  bannerDots.forEach((dot, i) => {
+    dot.classList.toggle('active', i === bannerIndex);
+  });
+}
+
+function nextBanner() {
+  bannerIndex = (bannerIndex + 1) % bannerCount;
+  updateBanner();
+}
+
+bannerDots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    bannerIndex = parseInt(dot.dataset.index);
+    updateBanner();
+  });
+});
+
+setInterval(nextBanner, 5000);
+
+// ===== Core Features Tabs =====
+const coreTabs = document.querySelectorAll('.core-tab');
+const corePanels = document.querySelectorAll('.core-panel');
+const coreDots = document.querySelectorAll('.core-dot');
+
+function switchCoreTab(index) {
+  coreTabs.forEach((tab, i) => {
+    const isActive = i === index;
+    tab.classList.toggle('active', isActive);
+    const svg = tab.querySelector('svg');
+    if (svg) {
+      const paths = svg.querySelectorAll('path, rect, circle');
+      paths.forEach(p => {
+        if (p.getAttribute('stroke')) p.setAttribute('stroke', isActive ? '#0089FF' : '#e0e2e8');
+        if (p.getAttribute('fill') && p.getAttribute('fill') !== 'none') p.setAttribute('fill', isActive ? 'rgba(0,137,255,0.12)' : 'rgba(0,0,0,0.02)');
+      });
+    }
+  });
+  corePanels.forEach(p => p.classList.toggle('active', parseInt(p.dataset.panel) === index));
+  coreDots.forEach(d => d.classList.toggle('active', parseInt(d.dataset.panel) === index));
+}
+
+coreTabs.forEach((tab, i) => tab.addEventListener('click', () => switchCoreTab(i)));
+coreDots.forEach((dot, i) => dot.addEventListener('click', () => switchCoreTab(i)));
+
+// Auto rotate core features
+let coreAutoIndex = 0;
+setInterval(() => {
+  coreAutoIndex = (coreAutoIndex + 1) % 5;
+  switchCoreTab(coreAutoIndex);
+}, 4000);
+
+// ===== FAQ Accordion =====
+document.querySelectorAll('.faq-item').forEach(item => {
+  item.querySelector('.faq-question').addEventListener('click', () => {
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  });
+});
+
+// ===== Users Scroll =====
+const clinics = [
+  { name: '王xx内科诊所', address: '广州市天河区', type: '西医诊所' },
+  { name: '李xx中医诊所', address: '深圳市南山区', type: '中医诊所' },
+  { name: '陈xx儿科诊所', address: '佛山市南海区', type: '西医诊所' },
+  { name: '张xx综合诊所', address: '东莞市东城区', type: '中西医综合诊所' },
+  { name: '刘xx卫生站', address: '惠州市惠城区', type: '西医诊所' },
+  { name: '赵xx诊所', address: '中山市石岐区', type: '西医诊所' },
+  { name: '黄xx内科诊所', address: '珠海市香洲区', type: '西医诊所' },
+  { name: '周xx中医诊所', address: '江门市蓬江区', type: '中医诊所' },
+  { name: '吴xx儿科诊所', address: '汕头市龙湖区', type: '西医诊所' },
+  { name: '杨xx综合诊所', address: '湛江市霞山区', type: '中西医综合诊所' },
+  { name: '林xx卫生室', address: '揭阳市榕城区', type: '西医诊所' },
+  { name: '谢xx诊所', address: '清远市清城区', type: '西医诊所' },
+  { name: '曾xx门诊部', address: '茂名市茂南区', type: '西医诊所' },
+  { name: '罗xx诊所', address: '肇庆市端州区', type: '西医诊所' },
+  { name: '许xx中医诊所', address: '梅州市梅江区', type: '中医诊所' },
+  { name: '郑xx内科诊所', address: '韶关市浈江区', type: '西医诊所' },
+  { name: '何xx诊所', address: '河源市源城区', type: '西医诊所' },
+  { name: '冯xx综合诊所', address: '阳江市江城区', type: '中西医综合诊所' },
+  { name: '邓xx卫生站', address: '潮州市湘桥区', type: '西医诊所' },
+  { name: '萧xx诊所', address: '汕尾市城区', type: '西医诊所' },
+  { name: '唐xx儿科诊所', address: '广州市白云区', type: '西医诊所' },
+  { name: '曹xx诊所', address: '深圳市福田区', type: '西医诊所' },
+  { name: '彭xx中医诊所', address: '佛山市禅城区', type: '中医诊所' },
+  { name: '潘xx门诊', address: '东莞市南城区', type: '西医诊所' },
+  { name: '蒋xx诊所', address: '惠州市博罗县', type: '西医诊所' },
+  { name: '蔡xx内科诊所', address: '中山市小榄镇', type: '西医诊所' },
+  { name: '余xx综合诊所', address: '珠海市金湾区', type: '中西医综合诊所' },
+  { name: '杜xx卫生室', address: '江门市台山区', type: '西医诊所' },
+  { name: '叶xx诊所', address: '汕头市潮阳区', type: '西医诊所' },
+  { name: '程xx诊所', address: '湛江市徐闻县', type: '西医诊所' },
+];
+
+const avatars = ['‍⚕️', '‍⚕️', ' ‍⚕️', '‍⚕️', ' ‍⚕️', '‍⚕️', ' ‍⚕️', '‍⚕️'];
+
+function createUserCard(clinic) {
+  const avatar = clinic.type.includes('中医') ? ' ‍⚕️' : '‍⚕️';
+  return `<div class="user-card">
+    <div class="user-card-avatar">${avatar}</div>
+    <div class="user-card-info">
+      <div class="clinic-name">${clinic.name}</div>
+      <div>地址：${clinic.address}</div>
+      <div>类型：${clinic.type}</div>
+    </div>
+  </div>`;
+}
+
+const track = document.getElementById('users-track');
+// Create 4 rows for vertical scrolling effect
+const rows = [];
+for (let r = 0; r < 4; r++) {
+  const startIdx = (r * 8) % clinics.length;
+  let rowClinics = [];
+  for (let i = 0; i < 10; i++) {
+    rowClinics.push(clinics[(startIdx + i) % clinics.length]);
+  }
+  // Duplicate for infinite scroll
+  const allCards = [...rowClinics, ...rowClinics].map(createUserCard).join('');
+  rows.push(`<div class="users-scroll-container" style="margin-bottom:28px;">
+    <div class="users-scroll-track" style="animation-duration:${25 + r * 5}s;${r % 2 ? 'animation-direction:reverse;' : ''}">
+      ${allCards}
+    </div>
+  </div>`);
+}
+track.parentElement.innerHTML = rows.join('');
+
+// ===== Smooth Nav Scroll =====
+document.querySelectorAll('.header-nav a').forEach(link => {
+  link.addEventListener('click', (e) => {
+    const href = link.getAttribute('href');
+    if (href && href.startsWith('#')) {
+      e.preventDefault();
+      const target = document.querySelector(href);
+      if (target) {
+        const offset = 70;
+        const top = target.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    }
+  });
+});
+</script>
+
+</body>
+</html>
